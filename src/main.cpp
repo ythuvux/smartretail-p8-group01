@@ -167,6 +167,7 @@ int main(int argc, char* argv[]) {
     vector<Product> products;
     vector<Feedback> feedbacks;
     if (!loadProducts(folder + "/products.csv", products)) return 1;
+    sortProductsById(products);
     if (!loadFeedback(folder + "/feedback.csv", products, feedbacks)) return 1;
     cout << "Loaded " << products.size() << " products, "
          << feedbacks.size() << " feedback" << endl;
