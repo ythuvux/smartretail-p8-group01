@@ -122,7 +122,45 @@ bool loadFeedback(const string& path, const vector<Product>& products,
     file.close();
     return true;
 }
+void sortProductsById(vector<Product>& products) {
+    int n = static_cast<int>(products.size());
+    for (int i = 0; i < n - 1; i++) {
+        int minIndex = i;
+        for (int j = i + 1; j < n; j++) {
+            if (products[j].id < products[minIndex].id) {
+                minIndex = j;
+            }
+        }
+        if (minIndex != i) {
+            Product temp = products[i];
+            products[i] = products[minIndex];
+            products[minIndex] = temp;
+        }
+    }
+}
 
+int binarySearchById(const vector<Product>& products, const string& targetId,
+                     int left, int right) {
+    if (left > right) {
+        return -1;
+    }
+    int mid = left + (right - left) / 2;
+    if (products[mid].id == targetId) {
+        return mid;
+    }
+    if (targetId < products[mid].id) {
+        return binarySearchById(products, targetId, left, mid - 1);
+    }
+    return binarySearchById(products, targetId, mid + 1, right);
+}
+
+int findProduct(const vector<Product>& products, const string& targetId) {
+    if (products.empty()) {
+        return -1;
+    }
+    return binarySearchById(products, targetId, 0,
+                            static_cast<int>(products.size()) - 1);
+}
 
 int main(int argc, char* argv[]) {
     string folder = (argc > 1) ? argv[1] : "data/sample";
