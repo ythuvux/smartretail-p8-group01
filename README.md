@@ -56,12 +56,12 @@ P8 only listens to and classifies customer feedback. It does not compute orders,
 | ID | Task | Function / file | Assignee | Reviewer | Flowchart | PR |
 |---|---|---|---|---|---|---|
 | T01 | Repo skeleton | `.gitignore`, PR template | Yến Thư | Bảo Nam | not needed | #1 |
-| T02 | README and task table | `README.md` | Yến Thư | Sanh Thành | not needed | |
-| T03 | Structs, read CSV, skip bad lines | `loadFeedback()`, `loadProducts()` | Bảo Nam | Yến Thư | yes | |
-| T04 | Recursive binary search | `findProduct()` | Sanh Thành | Bảo Nam | yes |#6 |
+| T02 | README and task table | `README.md` | Yến Thư | Sanh Thành | not needed | #2 |
+| T03 | Structs, read CSV, skip bad lines | `loadFeedback()`, `loadProducts()` | Bảo Nam | Yến Thư | yes | #4 |
+| T04 | Recursive binary search | `findProduct()` | Sanh Thành | Bảo Nam | yes | #6 |
 | T05 | **Core function: whole-word match** | `toLower()`, `containsWord()` | Bảo Nam | Sanh Thành | yes | |
 | T06 | Topic tagging | `tagTopics()` | Sanh Thành | Yến Thư | yes | |
-| T07 | Grouping and NPS | `npsGroup()`, NPS calculation | Yến Thư | Bảo Nam | yes | |
+| T07 | Grouping and NPS | `npsGroup()`, NPS calculation | Yến Thư | Bảo Nam | yes | #5 |
 | T08 | Rank topics and pain points | `rankTopics()` | Sanh Thành | Bảo Nam | yes | |
 | T09 | Validate and add feedback | `validFeedback()`, `addFeedback()` | Yến Thư | Sanh Thành | yes | |
 | T10 | Print report | `printReport()` | Bảo Nam | Yến Thư | yes | |
