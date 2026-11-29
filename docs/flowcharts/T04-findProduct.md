@@ -2,6 +2,7 @@
 
 Owner: Sanh Thành · Reviewer: Bảo Nam
 
+
 ## Pseudocode
 
 ```
@@ -24,7 +25,8 @@ binarySearchById(products, targetId, left, right):
         return binarySearchById(products, targetId, left, mid - 1)   // recursive branch 1: search left half
     return binarySearchById(products, targetId, mid + 1, right)      // recursive branch 2: search right half
 ```
-
+## Flowchart
+![findProduct flowchart](T04-findProduct.png)
 ## Notes
 - Stop condition: `left > right` (also handles an empty list).
 - Two recursive branches: left half `[left, mid - 1]` and right half `[mid + 1, right]`.
