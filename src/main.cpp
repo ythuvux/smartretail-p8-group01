@@ -2,6 +2,7 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#include <iomanip>
 using namespace std;
 
 
@@ -123,6 +124,30 @@ bool loadFeedback(const string& path, const vector<Product>& products,
     return true;
 }
 
+string npsGroup(int score) {
+    if (score >= 9) return "Promoter";
+    if (score >= 7) return "Passive";
+    return "Detractor";
+}
+
+void computeNps(const vector<Feedback>& feedbacks, int& promoters, int& passives,
+                int& detractors, double& nps) {
+    promoters = 0;
+    passives = 0;
+    detractors = 0;
+    for (size_t i = 0; i < feedbacks.size(); i++) {
+        string group = npsGroup(feedbacks[i].score);
+        if (group == "Promoter") promoters++;
+        else if (group == "Passive") passives++;
+        else detractors++;
+    }
+    int total = promoters + passives + detractors;
+    if (total == 0) {
+        nps = 0.0;
+        return;
+    }
+    nps = 100.0 * promoters / total - 100.0 * detractors / total;
+}
 
 int main(int argc, char* argv[]) {
     string folder = (argc > 1) ? argv[1] : "data/sample";
@@ -132,5 +157,10 @@ int main(int argc, char* argv[]) {
     if (!loadFeedback(folder + "/feedback.csv", products, feedbacks)) return 1;
     cout << "Loaded " << products.size() << " products, "
          << feedbacks.size() << " feedback" << endl;
+    int p, pa, d;
+    double nps;
+    computeNps(feedbacks, p, pa, d, nps);
+    cout << "Promoter: " << p << ", Passive: " << pa << ", Detractor: " << d << endl;
+    cout << fixed << setprecision(1) << "NPS: " << nps << endl;
     return 0;
 }
