@@ -188,7 +188,47 @@ int findProduct(const vector<Product>& products, const string& targetId) {
     return binarySearchById(products, targetId, 0,
                             static_cast<int>(products.size()) - 1);
 }
+#include <cctype> 
 
+string toLower(const string& s) {
+    string result = s;
+
+    for (char& c : result) {
+        c = static_cast<char>(
+            tolower(static_cast<unsigned char>(c))
+        );
+    }
+
+    return result;
+}
+
+bool isLetter(char c) {
+    return (c >= 'a' && c <= 'z') ||
+           (c >= 'A' && c <= 'Z');
+}
+
+bool containsWord(const string& text, const string& keyword) {
+    string t = toLower(text);
+    string k = toLower(keyword);
+
+    if (k.empty()) return false;
+
+    size_t pos = t.find(k);
+
+    while (pos != string::npos) {
+        bool leftOk = (pos == 0) || !isLetter(t[pos - 1]);
+
+        size_t end = pos + k.size();
+
+        bool rightOk = (end >= t.size()) || !isLetter(t[end]);
+
+        if (leftOk && rightOk) return true;
+
+        pos = t.find(k, pos + 1);
+    }
+
+    return false;
+}
 int main(int argc, char* argv[]) {
     string folder = (argc > 1) ? argv[1] : "data/sample";
     vector<Product> products;
