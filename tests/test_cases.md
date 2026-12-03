@@ -42,3 +42,4 @@ How it was checked: `findProduct` is not called from `main` yet, so the results 
 | T10-02 | Empty data (TC05) | data/edge/empty | No crash, all percentages 0.00%, NPS 0.0 | No crash, NPS 0.0 | Pass |
 | T10-03 | Topic with only positive feedback (TC06) | data/sample | PRICE (only F004, score 9) is in TOPIC BREAKDOWN but not in TOP PAIN POINTS | PRICE listed in the topic table only | Pass |
 | T10-04 | Large data | data/full | No crash, ties keep table order, NPS = -7.0 for S001 | 25/3/29 of 57, NPS -7.0, no crash | Pass |
+| T10-05 | Capitals in the comment (TC03, F047 of store S003) | data/full S003 | F047 is tagged STOCKOUT with symbol (-) | STOCKOUT lists F047(-) | Pass |

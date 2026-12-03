@@ -419,6 +419,8 @@ int main(int argc, char* argv[]) {
     if (!loadFeedback(folder + "/feedback.csv", products, feedbacks)) return 1;
     cout << "Loaded " << products.size() << " products, "
          << feedbacks.size() << " feedback" << endl;
-    printReport("S001", feedbacks);
+    string storeId = "S001";
+    if (argc > 2 && string(argv[2]) != "--add") storeId = argv[2];
+    printReport(storeId, feedbacks);
     return 0;
 }
