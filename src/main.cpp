@@ -229,6 +229,187 @@ bool containsWord(const string& text, const string& keyword) {
 
     return false;
 }
+
+// ===== TEMPORARY stand-ins for T06 / T08 (delete when their PRs are merged) =====
+struct Topic {
+    string name;
+    vector<string> keywords;
+};
+
+vector<Topic> topics = {
+    {"STOCKOUT", {"het hang", "khong con size"}},
+    {"WAITING", {"doi lau", "xep hang"}},
+    {"STAFF", {"nhan vien", "tu van"}},
+    {"PRICE", {"khuyen mai", "gia tot"}},
+    {"STORE_ENV", {"chat", "sach se", "ban"}},
+    {"CHECKOUT", {"thanh toan", "tinh tien"}}
+};
+
+vector<string> tagTopics(const string& comment) {
+    vector<string> result;
+    for (size_t i = 0; i < topics.size(); i++) {
+        for (size_t j = 0; j < topics[i].keywords.size(); j++) {
+            if (containsWord(comment, topics[i].keywords[j])) {
+                result.push_back(topics[i].name);
+                break;
+            }
+        }
+    }
+    return result;
+}
+
+vector<int> rankTopics(const vector<int>& counts) {
+    vector<int> order;
+    for (size_t i = 0; i < counts.size(); i++) order.push_back(static_cast<int>(i));
+    for (size_t pass = 0; pass + 1 < order.size(); pass++) {
+        for (size_t j = 0; j + 1 < order.size() - pass; j++) {
+            if (counts[order[j]] < counts[order[j + 1]]) {
+                int temp = order[j];
+                order[j] = order[j + 1];
+                order[j + 1] = temp;
+            }
+        }
+    }
+    return order;
+}
+// ===== end of temporary block =====
+
+// ===== T10: printReport =====
+char groupSymbol(const string& group) {
+    if (group == "Promoter") return '+';
+    if (group == "Passive") return '~';
+    return '-';
+}
+
+double percentOf(int part, int total) {
+    if (total == 0) return 0.0;
+    return 100.0 * part / total;
+}
+
+int topicIndex(const string& name) {
+    for (size_t i = 0; i < topics.size(); i++) {
+        if (topics[i].name == name) return static_cast<int>(i);
+    }
+    return -1;
+}
+
+// Selection sort for a small vector of strings (no std::sort).
+void sortStrings(vector<string>& v) {
+    for (size_t i = 0; i + 1 < v.size(); i++) {
+        size_t minIndex = i;
+        for (size_t j = i + 1; j < v.size(); j++) {
+            if (v[j] < v[minIndex]) minIndex = j;
+        }
+        if (minIndex != i) {
+            string temp = v[i];
+            v[i] = v[minIndex];
+            v[minIndex] = temp;
+        }
+    }
+}
+
+void printGroupLine(const string& label, const vector<string>& ids, int total) {
+    cout << left << setw(21) << label << right << setw(4) << ids.size()
+         << "   " << fixed << setprecision(2) << setw(6)
+         << percentOf(static_cast<int>(ids.size()), total) << "%  ";
+    for (size_t i = 0; i < ids.size(); i++) cout << " " << ids[i];
+    cout << endl;
+}
+
+// "P003 x2", "P001" ... from a list of product ids (sorted first).
+string joinProducts(vector<string> products) {
+    if (products.empty()) return "-";
+    sortStrings(products);
+    string result;
+    size_t i = 0;
+    while (i < products.size()) {
+        size_t j = i;
+        while (j < products.size() && products[j] == products[i]) j++;
+        size_t times = j - i;
+        if (!result.empty()) result += " ";
+        result += products[i];
+        if (times > 1) result += " x" + to_string(times);
+        i = j;
+    }
+    return result;
+}
+
+void printReport(const string& storeId, const vector<Feedback>& feedbacks) {
+    // 1. Keep only the chosen store.
+    vector<Feedback> list;
+    for (size_t i = 0; i < feedbacks.size(); i++) {
+        if (feedbacks[i].storeId == storeId) list.push_back(feedbacks[i]);
+    }
+    int total = static_cast<int>(list.size());
+
+    // 2. Groups: ids of each group.
+    vector<string> promoterIds, passiveIds, detractorIds;
+    for (size_t i = 0; i < list.size(); i++) {
+        string group = npsGroup(list[i].score);
+        if (group == "Promoter") promoterIds.push_back(list[i].id);
+        else if (group == "Passive") passiveIds.push_back(list[i].id);
+        else detractorIds.push_back(list[i].id);
+    }
+    double pPro = percentOf(static_cast<int>(promoterIds.size()), total);
+    double pDet = percentOf(static_cast<int>(detractorIds.size()), total);
+    double nps = pPro - pDet;
+    if (nps > -0.05 && nps < 0.05) nps = 0.0;   // avoid printing -0.0
+
+    cout << "EXPERIENCE REPORT - " << storeId << "          ("
+         << total << " feedback)" << endl;
+    cout << "--------------------------------" << endl;
+    printGroupLine("Promoters      (9-10):", promoterIds, total);
+    printGroupLine("Passives       (7-8) :", passiveIds, total);
+    printGroupLine("Detractors     (0-6) :", detractorIds, total);
+    cout << fixed << setprecision(2) << "NPS = " << pPro << "% - " << pDet
+         << "% = " << setprecision(1) << nps << endl;
+
+    // 3. Topics: counts, ids with group symbol, pain points.
+    size_t n = topics.size();
+    vector<int> counts(n, 0);
+    vector<int> painCounts(n, 0);
+    vector<vector<string> > topicIds(n);
+    vector<vector<string> > painProducts(n);
+    for (size_t i = 0; i < list.size(); i++) {
+        string group = npsGroup(list[i].score);
+        vector<string> tags = tagTopics(list[i].comment);
+        for (size_t t = 0; t < tags.size(); t++) {
+            int idx = topicIndex(tags[t]);
+            if (idx < 0) continue;
+            counts[idx]++;
+            topicIds[idx].push_back(list[i].id + "(" + groupSymbol(group) + ")");
+            if (group == "Detractor") {
+                painCounts[idx]++;
+                if (list[i].productId != "-") painProducts[idx].push_back(list[i].productId);
+            }
+        }
+    }
+
+    cout << "TOPIC BREAKDOWN          (+ promoter, ~ passive, - detractor)" << endl;
+    vector<int> order = rankTopics(counts);
+    for (size_t k = 0; k < order.size(); k++) {
+        int idx = order[k];
+        if (counts[idx] == 0) continue;
+        cout << left << setw(16) << topics[idx].name << right << setw(2) << counts[idx] << "    ";
+        for (size_t j = 0; j < topicIds[idx].size(); j++) {
+            if (j > 0) cout << " ";
+            cout << topicIds[idx][j];
+        }
+        cout << endl;
+    }
+
+    cout << "TOP PAIN POINTS          (detractors only)" << endl;
+    vector<int> painOrder = rankTopics(painCounts);
+    int rank = 0;
+    for (size_t k = 0; k < painOrder.size(); k++) {
+        int idx = painOrder[k];
+        if (painCounts[idx] == 0) continue;
+        rank++;
+        cout << rank << ". " << left << setw(16) << topics[idx].name << right
+             << setw(2) << painCounts[idx] << "      products: "
+             << joinProducts(painProducts[idx]) << endl;
+    }
+}
 int main(int argc, char* argv[]) {
     string folder = (argc > 1) ? argv[1] : "data/sample";
     vector<Product> products;
@@ -238,10 +419,6 @@ int main(int argc, char* argv[]) {
     if (!loadFeedback(folder + "/feedback.csv", products, feedbacks)) return 1;
     cout << "Loaded " << products.size() << " products, "
          << feedbacks.size() << " feedback" << endl;
-    int p, pa, d;
-    double nps;
-    computeNps(feedbacks, p, pa, d, nps);
-    cout << "Promoter: " << p << ", Passive: " << pa << ", Detractor: " << d << endl;
-    cout << fixed << setprecision(1) << "NPS: " << nps << endl;
+    printReport("S001", feedbacks);
     return 0;
 }
