@@ -1,0 +1,37 @@
+// Source of T06-tagTopics.png
+// Regenerate: dot -Tpng -Gdpi=150 docs/flowcharts/T06-tagTopics.dot -o docs/flowcharts/T06-tagTopics.png
+// Tool: Graphviz (https://graphviz.org)
+digraph G {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.4, pad=0.3];
+  node  [fontname="Helvetica", fontsize=12, style=filled, fillcolor="#ffffff", color="#444444"];
+  edge  [fontname="Helvetica", fontsize=11, color="#444444"];
+
+  start [label="tagTopics(comment, topics)", shape=oval, fillcolor="#dbeafe"];
+  init  [label="tags = empty list\ni = 0", shape=box];
+  decI  [label="i < number of topics?", shape=diamond, fillcolor="#fef9c3"];
+  initJ [label="matched = false\nj = 0", shape=box];
+  decJ  [label="j < keywords of topic i\nAND matched = false?", shape=diamond, fillcolor="#fef9c3"];
+  decC  [label="containsWord(comment,\nkeyword j of topic i)?", shape=diamond, fillcolor="#fef9c3"];
+  setM  [label="matched = true", shape=box, fillcolor="#dcfce7"];
+  incJ  [label="j = j + 1", shape=box];
+  decM  [label="matched?", shape=diamond, fillcolor="#fef9c3"];
+  push  [label="add name of topic i to tags\n(at most once per topic)", shape=box, fillcolor="#dcfce7"];
+  incI  [label="i = i + 1", shape=box];
+  ret   [label="return tags", shape=oval, fillcolor="#dbeafe"];
+
+  start -> init -> decI;
+  decI -> initJ [label="yes"];
+  decI -> ret   [label="no"];
+  initJ -> decJ;
+  decJ -> decC  [label="yes"];
+  decJ -> decM  [label="no"];
+  decC -> setM  [label="yes"];
+  decC -> incJ  [label="no"];
+  setM -> incJ;
+  incJ -> decJ  [constraint=false];
+  decM -> push  [label="yes"];
+  decM -> incI  [label="no"];
+  push -> incI;
+  incI -> decI  [constraint=false];
+}

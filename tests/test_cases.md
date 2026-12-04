@@ -34,3 +34,18 @@
 Extra check on data/full: first id → `0`, last id → `42`.
 
 How it was checked: `findProduct` is not called from `main` yet, so the results come from a temporary debug print that was removed before commit.
+
+## T06 – tagTopics
+
+| ID | Comment | Expected topics | Actual | Pass? |
+|----|---------|-----------------|--------|-------|
+| T06-01 | phai doi lau o quay tinh tien (F002) | WAITING, CHECKOUT | WAITING, CHECKOUT | Pass |
+| T06-02 | het hang size 42 den lan thu hai roi (F003) | STOCKOUT | STOCKOUT | Pass |
+| T06-03 | cho thu giay hoi chat (F006) | STORE_ENV | STORE_ENV | Pass |
+| T06-04 | HET HANG SIZE 43 THAT VONG (F047, capitals) | STOCKOUT | STOCKOUT | Pass |
+| T06-05 | giay rat dep | (none) | (none) | Pass |
+| T06-06 | chatbot rat hay | (none) | (none) | Pass |
+| T06-07 | giay gia tot | PRICE | PRICE | Pass |
+| T06-08 | doi lau xep hang qua (two keywords, one topic) | WAITING (once) | WAITING | Pass |
+| T06-09 | tinh tien roi doi lau (table order, not text order) | WAITING, CHECKOUT | WAITING, CHECKOUT | Pass |
+| T06-10 | (empty comment) | (none) | (none) | Pass |
