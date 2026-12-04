@@ -229,6 +229,41 @@ bool containsWord(const string& text, const string& keyword) {
 
     return false;
 }
+
+struct Topic {
+    string name;
+    vector<string> keywords;
+};
+
+vector<Topic> makeTopics() {
+    vector<Topic> topics = {
+        {"STOCKOUT", {"het hang", "khong con size"}},
+        {"WAITING", {"doi lau", "xep hang"}},
+        {"STAFF", {"nhan vien", "tu van"}},
+        {"PRICE", {"khuyen mai", "gia tot"}},
+        {"STORE_ENV", {"chat", "sach se", "ban"}},
+        {"CHECKOUT", {"thanh toan", "tinh tien"}}
+    };
+    return topics;
+}
+
+vector<string> tagTopics(const string& comment, const vector<Topic>& topics) {
+    vector<string> tags;
+    for (size_t i = 0; i < topics.size(); i++) {
+        bool matched = false;
+        for (size_t j = 0; j < topics[i].keywords.size() && !matched; j++) {
+            if (containsWord(comment, topics[i].keywords[j])) {
+                matched = true;
+            }
+        }
+        if (matched) {
+            tags.push_back(topics[i].name);
+        }
+    }
+    return tags;
+}
+
+
 int main(int argc, char* argv[]) {
     string folder = (argc > 1) ? argv[1] : "data/sample";
     vector<Product> products;
