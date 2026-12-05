@@ -46,6 +46,8 @@ Usage: `p8 <data_folder> [store_id] [--add]` (default store_id = S001).
 - CSV fields contain no commas and no Vietnamese diacritics.
 - The first line of each CSV file is a header.
 - Only C++ topics from sessions 1-7 are used (no classes, pointers, `std::sort`, map/set, lambdas).
+- `feedback.csv` may or may not end with a newline; `addFeedback` writes one first if it is missing.
+- With `--add` the timestamp is the machine's current local time (`YYYY-MM-DD HH:MM`) and the comment is stored in lowercase.
 
 ## 5. What this project does NOT do
 
@@ -63,7 +65,7 @@ P8 only listens to and classifies customer feedback. It does not compute orders,
 | T06 | Topic tagging | `tagTopics()` | Sanh Thành | Yến Thư | yes | #12 |
 | T07 | Grouping and NPS | `npsGroup()`, NPS calculation | Yến Thư | Bảo Nam | yes | #5 |
 | T08 | Rank topics and pain points | `rankTopics()` | Sanh Thành | Bảo Nam | yes | #14 |
-| T09 | Validate and add feedback | `validFeedback()`, `addFeedback()` | Yến Thư | Sanh Thành | yes | |
+| T09 | Validate and add feedback | `validFeedback()`, `addFeedback()` | Yến Thư | Sanh Thành | yes | #11 |
 | T10 | Print report | `printReport()` | Bảo Nam | Yến Thư | yes | |
 | T11 | Test cases TC01-TC07 | `tests/` | Sanh Thành | Yến Thư | not needed | |
 | T12 | Architecture | `docs/architecture.md` | Bảo Nam | Sanh Thành | not needed | |
