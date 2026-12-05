@@ -62,7 +62,7 @@ P8 only listens to and classifies customer feedback. It does not compute orders,
 | T05 | **Core function: whole-word match** | `toLower()`, `containsWord()` | Bảo Nam | Sanh Thành | yes | |
 | T06 | Topic tagging | `tagTopics()` | Sanh Thành | Yến Thư | yes | #12 |
 | T07 | Grouping and NPS | `npsGroup()`, NPS calculation | Yến Thư | Bảo Nam | yes | #5 |
-| T08 | Rank topics and pain points | `rankTopics()` | Sanh Thành | Bảo Nam | yes | |
+| T08 | Rank topics and pain points | `rankTopics()` | Sanh Thành | Bảo Nam | yes | #14 |
 | T09 | Validate and add feedback | `validFeedback()`, `addFeedback()` | Yến Thư | Sanh Thành | yes | |
 | T10 | Print report | `printReport()` | Bảo Nam | Yến Thư | yes | |
 | T11 | Test cases TC01-TC07 | `tests/` | Sanh Thành | Yến Thư | not needed | |
