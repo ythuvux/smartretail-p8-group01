@@ -1,0 +1,40 @@
+// Source of T08-rankTopics.png
+// Regenerate: dot -Tpng -Gdpi=150 docs/flowcharts/T08-rankTopics.dot -o docs/flowcharts/T08-rankTopics.png
+// Tool: Graphviz (https://graphviz.org)
+digraph G {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.45, ranksep=0.4, pad=0.3];
+  node  [fontname="Helvetica", fontsize=12, style=filled, fillcolor="#ffffff", color="#444444"];
+  edge  [fontname="Helvetica", fontsize=11, color="#444444"];
+
+  start [label="rankTopics(feedbacks, topics)", shape=oval, fillcolor="#dbeafe"];
+  init  [label="stats = one TopicStat per topic\n(in table order, counts = 0)", shape=box];
+  decF  [label="more feedback?", shape=diamond, fillcolor="#fef9c3"];
+  tag   [label="tags = tagTopics(comment)\nsymbol = group symbol of score\n(+ promoter, ~ passive, - detractor)", shape=box];
+  decT  [label="more tags?", shape=diamond, fillcolor="#fef9c3"];
+  addE  [label="find the topic of the tag\nadd (feedback id, symbol) to its entries", shape=box, fillcolor="#dcfce7"];
+  decD  [label="symbol is '-'\n(detractor)?", shape=diamond, fillcolor="#fef9c3"];
+  cntD  [label="detractorCount of the topic + 1", shape=box, fillcolor="#dcfce7"];
+  decP  [label="productId != \"-\"\n(not general feedback)?", shape=diamond, fillcolor="#fef9c3"];
+  addP  [label="addProduct: count + 1 if the product\nis already listed, else add it with count 1", shape=box, fillcolor="#dcfce7"];
+  sortP [label="for every topic: bubble sort its products\nby productId (ascending)", shape=box];
+  build [label="topicTable = topics with entries > 0\npainPoints = topics with detractorCount > 0\n(both in table order)", shape=box];
+  sort1 [label="bubble sort topicTable by number of entries,\ndescending (swap only if strictly smaller)", shape=box];
+  sort2 [label="bubble sort painPoints by detractorCount,\ndescending (swap only if strictly smaller)", shape=box];
+  ret   [label="return topicTable, painPoints", shape=oval, fillcolor="#dbeafe"];
+
+  start -> init -> decF;
+  decF -> tag  [label="yes"];
+  decF -> sortP [label="no"];
+  tag -> decT;
+  decT -> addE [label="yes"];
+  decT -> decF [label="no", constraint=false];
+  addE -> decD;
+  decD -> cntD [label="yes"];
+  decD -> decT [label="no", constraint=false];
+  cntD -> decP;
+  decP -> addP [label="yes"];
+  decP -> decT [label="no", constraint=false];
+  addP -> decT [constraint=false];
+  sortP -> build -> sort1 -> sort2 -> ret;
+}
