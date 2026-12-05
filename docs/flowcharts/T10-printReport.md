@@ -20,22 +20,17 @@ FUNCTION printReport(storeId, feedbacks)
     print the three group lines: count, percentage, ids
     print "NPS = pPromoter - pDetractor = nps"
 
-    FOR each entry in list:
-        group <- npsGroup(entry.score)
-        FOR each topic name in tagTopics(entry.comment):
-            counts[topic] <- counts[topic] + 1
-            add entry.id + "(" + symbol of group + ")" to topicIds[topic]
-            IF group = Detractor THEN
-                painCounts[topic] <- painCounts[topic] + 1
-                IF entry.productId != "-" THEN add entry.productId to painProducts[topic]
+    topics <- makeTopics()
+    rankTopics(list, topics, topicTable, painPoints)     
 
-    order <- rankTopics(counts)
-    print TOPIC BREAKDOWN: for each topic in order with counts > 0:
-        name, count, ids with symbols
+    print TOPIC BREAKDOWN:
+    FOR each stat in topicTable:
+        print name, number of entries, then each entry as id + "(" + symbol + ")"
 
-    painOrder <- rankTopics(painCounts)
-    print TOP PAIN POINTS: for each topic in painOrder with painCounts > 0:
-        rank, name, count, products sorted by product_id ("xN" when N > 1)
+    print TOP PAIN POINTS:
+    FOR each stat in painPoints:
+        print rank, name, detractor count,
+        products (already sorted by product_id, "xN" when N > 1, "-" if none)
 
 FUNCTION percent(part, total)
     IF total = 0 THEN RETURN 0
@@ -49,5 +44,5 @@ FUNCTION percent(part, total)
 - Percentages and NPS are printed with `fixed` + `setprecision` (2 decimals for percentages, 1 decimal for NPS).
 - Division by zero is avoided: with no feedback every percentage and the NPS are 0.
 - Symbols: `+` Promoter, `~` Passive, `-` Detractor.
-- A topic with no feedback is not printed in the topic table; a topic with only Promoter/Passive feedback appears in TOPIC BREAKDOWN but not in TOP PAIN POINTS.
+- Topic tagging, counting and sorting are done by `rankTopics` (T08), which uses `tagTopics` (T06). A topic with no feedback is not in `topicTable`; a topic with only Promoter/Passive feedback is in `topicTable` but not in `painPoints`.
 - Ties keep the topic table order because `rankTopics` only swaps when a count is strictly smaller.
