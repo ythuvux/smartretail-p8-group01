@@ -34,6 +34,15 @@
 Extra check on data/full: first id → `0`, last id → `42`.
 
 How it was checked: `findProduct` is not called from `main` yet, so the results come from a temporary debug print that was removed before commit.
+## T10 - printReport
+
+| ID | Case | Data | Expected | Actual | Pass? |
+|----|------|------|----------|--------|-------|
+| T10-01 | Runs correctly on sample (TC01) | data/sample | Report matches section 6: 3/1/4, NPS = -12.5, 6 topics, 4 pain points | Matches section 6 | Pass |
+| T10-02 | Empty data (TC05) | data/edge/empty | No crash, all percentages 0.00%, NPS 0.0 | No crash, NPS 0.0 | Pass |
+| T10-03 | Topic with only positive feedback (TC06) | data/sample | PRICE (only F004, score 9) is in TOPIC BREAKDOWN but not in TOP PAIN POINTS | PRICE listed in the topic table only | Pass |
+| T10-04 | Large data | data/full | No crash, ties keep table order, NPS = -7.0 for S001 | 25/3/29 of 57, NPS -7.0, no crash | Pass |
+| T10-05 | Capitals in the comment (TC03, F047 of store S003) | data/full S003 | F047 is tagged STOCKOUT with symbol (-) | STOCKOUT lists F047(-) | Pass |
 
 ## T06 – tagTopics
 

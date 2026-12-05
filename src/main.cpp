@@ -367,6 +367,87 @@ void rankTopics(const vector<Feedback>& feedbacks, const vector<Topic>& topics,
 }
 
 
+
+
+double percentOf(int part, int total) {
+    if (total == 0) return 0.0;
+    return 100.0 * part / total;
+}
+
+void printGroupLine(const string& label, const vector<string>& ids, int total) {
+    cout << left << setw(21) << label << right << setw(4) << ids.size()
+         << "   " << fixed << setprecision(2) << setw(6)
+         << percentOf(static_cast<int>(ids.size()), total) << "%  ";
+    for (size_t i = 0; i < ids.size(); i++) cout << " " << ids[i];
+    cout << endl;
+}
+
+
+string joinProducts(const vector<ProductCount>& products) {
+    if (products.empty()) return "-";
+    string result;
+    for (size_t i = 0; i < products.size(); i++) {
+        if (i > 0) result += " ";
+        result += products[i].productId;
+        if (products[i].count > 1) result += " x" + to_string(products[i].count);
+    }
+    return result;
+}
+
+void printReport(const string& storeId, const vector<Feedback>& feedbacks) {
+    
+    vector<Feedback> list;
+    for (size_t i = 0; i < feedbacks.size(); i++) {
+        if (feedbacks[i].storeId == storeId) list.push_back(feedbacks[i]);
+    }
+    int total = static_cast<int>(list.size());
+
+    
+    vector<string> promoterIds, passiveIds, detractorIds;
+    for (size_t i = 0; i < list.size(); i++) {
+        string group = npsGroup(list[i].score);
+        if (group == "Promoter") promoterIds.push_back(list[i].id);
+        else if (group == "Passive") passiveIds.push_back(list[i].id);
+        else detractorIds.push_back(list[i].id);
+    }
+    double pPro = percentOf(static_cast<int>(promoterIds.size()), total);
+    double pDet = percentOf(static_cast<int>(detractorIds.size()), total);
+    double nps = pPro - pDet;
+    if (nps > -0.05 && nps < 0.05) nps = 0.0;   
+
+    cout << "EXPERIENCE REPORT - " << storeId << "          ("
+         << total << " feedback)" << endl;
+    cout << "--------------------------------" << endl;
+    printGroupLine("Promoters      (9-10):", promoterIds, total);
+    printGroupLine("Passives       (7-8) :", passiveIds, total);
+    printGroupLine("Detractors     (0-6) :", detractorIds, total);
+    cout << fixed << setprecision(2) << "NPS = " << pPro << "% - " << pDet
+         << "% = " << setprecision(1) << nps << endl;
+
+    
+    vector<Topic> topics = makeTopics();
+    vector<TopicStat> topicTable, painPoints;
+    rankTopics(list, topics, topicTable, painPoints);
+
+    cout << "TOPIC BREAKDOWN          (+ promoter, ~ passive, - detractor)" << endl;
+    for (size_t k = 0; k < topicTable.size(); k++) {
+        const TopicStat& stat = topicTable[k];
+        cout << left << setw(16) << stat.name << right << setw(2) << stat.entries.size() << "    ";
+        for (size_t j = 0; j < stat.entries.size(); j++) {
+            if (j > 0) cout << " ";
+            cout << stat.entries[j].feedbackId << "(" << stat.entries[j].symbol << ")";
+        }
+        cout << endl;
+    }
+
+    cout << "TOP PAIN POINTS          (detractors only)" << endl;
+    for (size_t k = 0; k < painPoints.size(); k++) {
+        const TopicStat& stat = painPoints[k];
+        cout << (k + 1) << ". " << left << setw(16) << stat.name << right
+             << setw(2) << stat.detractorCount << "      products: "
+             << joinProducts(stat.products) << endl;
+    }
+}
 int main(int argc, char* argv[]) {
     string folder = (argc > 1) ? argv[1] : "data/sample";
     vector<Product> products;
@@ -376,10 +457,9 @@ int main(int argc, char* argv[]) {
     if (!loadFeedback(folder + "/feedback.csv", products, feedbacks)) return 1;
     cout << "Loaded " << products.size() << " products, "
          << feedbacks.size() << " feedback" << endl;
-    int p, pa, d;
-    double nps;
-    computeNps(feedbacks, p, pa, d, nps);
-    cout << "Promoter: " << p << ", Passive: " << pa << ", Detractor: " << d << endl;
-    cout << fixed << setprecision(1) << "NPS: " << nps << endl;
+
+    string storeId = "S001";
+    if (argc > 2 && string(argv[2]) != "--add") storeId = argv[2];
+    printReport(storeId, feedbacks);
     return 0;
 }
