@@ -1,14 +1,13 @@
 # T09 - validFeedback and addFeedback
 
-**Input (`--add`):** timestamp, product id, score and comment typed by the user.
+**Input (`--add`):** product id, score and comment typed by the user; the timestamp is the current time.
 
 **Output:** a new line appended to `feedback.csv`, or a rejection message and the file stays unchanged.
 
 ## Pseudocode
 
 ```
-FUNCTION validFeedback(products, timestamp, productId, scoreText, comment) -> bool
-    IF timestamp is empty OR contains ',' THEN reason <- "invalid timestamp"; RETURN false
+FUNCTION validFeedback(products, productId, scoreText, comment) -> bool
     IF productId != "-" AND findProduct(products, productId) = -1 THEN
         reason <- "unknown product"; RETURN false
     IF NOT parseScore(scoreText, score) THEN
@@ -24,11 +23,15 @@ FUNCTION nextFeedbackId(path) -> string
         IF number > maxNumber THEN maxNumber <- number
     RETURN "F" + (maxNumber + 1) padded to 3 digits
 
-FUNCTION addFeedback(path, storeId, timestamp, productId, score, comment, feedbacks) -> bool
+FUNCTION addFeedback(path, storeId, productId, score, comment, feedbacks) -> bool
     id <- nextFeedbackId(path)
+    timestamp <- current local time as "YYYY-MM-DD HH:MM"
+    text <- toLower(comment)
+    needNewline <- the file does not end with a newline
     open path in append mode
     IF cannot open THEN print error; RETURN false
-    write "id,timestamp,storeId,productId,score,comment" and a newline
+    IF needNewline THEN write a newline
+    write "id,timestamp,storeId,productId,score,text" and a newline
     close the file
     add the new entry to feedbacks
     RETURN true

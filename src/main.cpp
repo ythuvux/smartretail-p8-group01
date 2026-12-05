@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <iomanip>
+#include <ctime>
 using namespace std;
 
 
@@ -230,13 +231,9 @@ bool containsWord(const string& text, const string& keyword) {
     return false;
 }
 
-bool validFeedback(const vector<Product>& products, const string& timestamp,
-                   const string& productId, const string& scoreText,
-                   const string& comment, string& reason, int& score) {
-    if (timestamp.empty() || timestamp.find(',') != string::npos) {
-        reason = "invalid timestamp";
-        return false;
-    }
+bool validFeedback(const vector<Product>& products, const string& productId,
+                   const string& scoreText, const string& comment,
+                   string& reason, int& score) {
     if (productId != "-" && findProduct(products, productId) == -1) {
         reason = "unknown product " + productId;
         return false;
@@ -272,40 +269,56 @@ string nextFeedbackId(const string& path) {
     return "F" + digits;
 }
 
-bool addFeedback(const string& path, const string& storeId, const string& timestamp,
-                 const string& productId, int score, const string& comment,
-                 vector<Feedback>& feedbacks) {
+string currentTimestamp() {
+    time_t now = time(0);
+    char buffer[20];
+    strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M", localtime(&now));
+    return string(buffer);
+}
+
+bool endsWithNewline(const string& path) {
+    ifstream file(path);
+    char last = '\n';
+    char c;
+    while (file.get(c)) last = c;
+    return last == '\n';
+}
+
+bool addFeedback(const string& path, const string& storeId, const string& productId,
+                 int score, const string& comment, vector<Feedback>& feedbacks) {
     string id = nextFeedbackId(path);
+    string timestamp = currentTimestamp();
+    string text = toLower(comment);
+    bool needNewline = !endsWithNewline(path);
     ofstream file(path, ios::app);
     if (!file.is_open()) {
         cerr << "Error: cannot open " << path << " for writing" << endl;
         return false;
     }
+    if (needNewline) file << "\n";
     file << id << "," << timestamp << "," << storeId << "," << productId << ","
-         << score << "," << comment << "\n";
+         << score << "," << text << "\n";
     file.close();
-    Feedback f = {id, timestamp, storeId, productId, score, comment};
+    Feedback f = {id, timestamp, storeId, productId, score, text};
     feedbacks.push_back(f);
     return true;
 }
 
 void askAndAddFeedback(const string& path, const string& storeId,
                        const vector<Product>& products, vector<Feedback>& feedbacks) {
-    string timestamp, productId, scoreText, comment, reason;
+    string productId, scoreText, comment, reason;
     int score = 0;
-    cout << "Timestamp (YYYY-MM-DD HH:MM): ";
-    getline(cin, timestamp);
     cout << "Product id (or - for general feedback): ";
     getline(cin, productId);
     cout << "Score (0-10): ";
     getline(cin, scoreText);
     cout << "Comment: ";
     getline(cin, comment);
-    if (!validFeedback(products, timestamp, productId, scoreText, comment, reason, score)) {
+    if (!validFeedback(products, productId, scoreText, comment, reason, score)) {
         cerr << "Rejected: " << reason << endl;
         return;
     }
-    if (addFeedback(path, storeId, timestamp, productId, score, comment, feedbacks)) {
+    if (addFeedback(path, storeId, productId, score, comment, feedbacks)) {
         cout << "Added feedback to " << path << endl;
     }
 }
@@ -547,7 +560,7 @@ int main(int argc, char* argv[]) {
     }
     cout << "Loaded " << products.size() << " products, "
          << feedbacks.size() << " feedback" << endl;
-         
+
     printReport(storeId, feedbacks);
     return 0;
 }
