@@ -34,3 +34,41 @@
 Extra check on data/full: first id → `0`, last id → `42`.
 
 How it was checked: `findProduct` is not called from `main` yet, so the results come from a temporary debug print that was removed before commit.
+## T10 - printReport
+
+| ID | Case | Data | Expected | Actual | Pass? |
+|----|------|------|----------|--------|-------|
+| T10-01 | Runs correctly on sample (TC01) | data/sample | Report matches section 6: 3/1/4, NPS = -12.5, 6 topics, 4 pain points | Matches section 6 | Pass |
+| T10-02 | Empty data (TC05) | data/edge/empty | No crash, all percentages 0.00%, NPS 0.0 | No crash, NPS 0.0 | Pass |
+| T10-03 | Topic with only positive feedback (TC06) | data/sample | PRICE (only F004, score 9) is in TOPIC BREAKDOWN but not in TOP PAIN POINTS | PRICE listed in the topic table only | Pass |
+| T10-04 | Large data | data/full | No crash, ties keep table order, NPS = -7.0 for S001 | 25/3/29 of 57, NPS -7.0, no crash | Pass |
+| T10-05 | Capitals in the comment (TC03, F047 of store S003) | data/full S003 | F047 is tagged STOCKOUT with symbol (-) | STOCKOUT lists F047(-) | Pass |
+
+## T06 – tagTopics
+
+| ID | Comment | Expected topics | Actual | Pass? |
+|----|---------|-----------------|--------|-------|
+| T06-01 | phai doi lau o quay tinh tien (F002) | WAITING, CHECKOUT | WAITING, CHECKOUT | Pass |
+| T06-02 | het hang size 42 den lan thu hai roi (F003) | STOCKOUT | STOCKOUT | Pass |
+| T06-03 | cho thu giay hoi chat (F006) | STORE_ENV | STORE_ENV | Pass |
+| T06-04 | HET HANG SIZE 43 THAT VONG (F047, capitals) | STOCKOUT | STOCKOUT | Pass |
+| T06-05 | giay rat dep | (none) | (none) | Pass |
+| T06-06 | chatbot rat hay | (none) | (none) | Pass |
+| T06-07 | giay gia tot | PRICE | PRICE | Pass |
+| T06-08 | doi lau xep hang qua (two keywords, one topic) | WAITING (once) | WAITING | Pass |
+| T06-09 | tinh tien roi doi lau (table order, not text order) | WAITING, CHECKOUT | WAITING, CHECKOUT | Pass |
+| T06-10 | (empty comment) | (none) | (none) | Pass |
+
+## T08 – rankTopics
+
+| ID | Input (feedback id: product, score, comment) | Expected | Actual | Pass? |
+|----|----------------------------------------------|----------|--------|-------|
+| T08-01 | `data/sample` (8 feedback, section 6 of the brief) | TOPIC BREAKDOWN: STOCKOUT 2 F003(-) F007(-); STAFF 2 F001(+) F005(-); CHECKOUT 2 F002(-) F008(+); WAITING 1 F002(-); PRICE 1 F004(+); STORE_ENV 1 F006(~) | same | Pass |
+| T08-02 | `data/sample` | TOP PAIN POINTS: 1. STOCKOUT 2 (P003 x2); 2. WAITING 1 (P001); 3. STAFF 1 (P008); 4. CHECKOUT 1 (P001) | same | Pass |
+| T08-03 | Empty feedback list (`data/edge/empty`) | both lists empty, no crash | same | Pass |
+| T08-04 | F010: P001, 10, "khuyen mai gia tot" (only praise, like TC06) | PRICE is in the topic table, pain points are empty | same | Pass |
+| T08-05 | 4 detractors "het hang" with products -, P010, P002, P010 | STOCKOUT 4, products: P002, P010 x2 (general feedback skipped, sorted by id) | same | Pass |
+| T08-06 | 3 detractors, one topic each: CHECKOUT, WAITING, STAFF (all 1) | tie keeps table order: WAITING, STAFF, CHECKOUT | same | Pass |
+| T08-07 | 2 promoters "het hang" + 1 detractor "doi lau" | topic table: STOCKOUT 2, WAITING 1; pain points: WAITING 1 only | same | Pass |
+
+How it was checked: `rankTopics` is not called from `main` yet (the report is T10). T08-01 and T08-02 were checked with a temporary debug print of the two lists on `data/sample` (removed before commit). T08-03 to T08-07 were checked by calling `rankTopics` on the given feedback in a small separate test.
