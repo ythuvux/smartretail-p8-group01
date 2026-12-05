@@ -262,6 +262,109 @@ vector<string> tagTopics(const string& comment, const vector<Topic>& topics) {
     }
     return tags;
 }
+struct TopicEntry {
+    string feedbackId;
+    char symbol;
+};
+
+struct ProductCount {
+    string productId;
+    int count;
+};
+
+struct TopicStat {
+    string name;
+    vector<TopicEntry> entries;
+    int detractorCount;
+    vector<ProductCount> products;
+};
+
+char groupSymbol(int score) {
+    string group = npsGroup(score);
+    if (group == "Promoter") return '+';
+    if (group == "Passive") return '~';
+    return '-';
+}
+
+void addProduct(vector<ProductCount>& products, const string& productId) {
+    for (size_t i = 0; i < products.size(); i++) {
+        if (products[i].productId == productId) {
+            products[i].count++;
+            return;
+        }
+    }
+    ProductCount pc = {productId, 1};
+    products.push_back(pc);
+}
+
+void sortProductCounts(vector<ProductCount>& list) {
+    int n = static_cast<int>(list.size());
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - 1 - i; j++) {
+            if (list[j].productId > list[j + 1].productId) {
+                ProductCount temp = list[j];
+                list[j] = list[j + 1];
+                list[j + 1] = temp;
+            }
+        }
+    }
+}
+
+int rankValue(const TopicStat& stat, bool detractorsOnly) {
+    if (detractorsOnly) return stat.detractorCount;
+    return static_cast<int>(stat.entries.size());
+}
+
+void bubbleSortTopics(vector<TopicStat>& list, bool detractorsOnly) {
+    int n = static_cast<int>(list.size());
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - 1 - i; j++) {
+            if (rankValue(list[j], detractorsOnly) < rankValue(list[j + 1], detractorsOnly)) {
+                TopicStat temp = list[j];
+                list[j] = list[j + 1];
+                list[j + 1] = temp;
+            }
+        }
+    }
+}
+
+void rankTopics(const vector<Feedback>& feedbacks, const vector<Topic>& topics,
+                vector<TopicStat>& topicTable, vector<TopicStat>& painPoints) {
+    vector<TopicStat> stats;
+    for (size_t t = 0; t < topics.size(); t++) {
+        TopicStat stat;
+        stat.name = topics[t].name;
+        stat.detractorCount = 0;
+        stats.push_back(stat);
+    }
+    for (size_t i = 0; i < feedbacks.size(); i++) {
+        vector<string> tags = tagTopics(feedbacks[i].comment, topics);
+        char symbol = groupSymbol(feedbacks[i].score);
+        for (size_t k = 0; k < tags.size(); k++) {
+            for (size_t t = 0; t < stats.size(); t++) {
+                if (stats[t].name == tags[k]) {
+                    TopicEntry entry = {feedbacks[i].id, symbol};
+                    stats[t].entries.push_back(entry);
+                    if (symbol == '-') {
+                        stats[t].detractorCount++;
+                        if (feedbacks[i].productId != "-") {
+                            addProduct(stats[t].products, feedbacks[i].productId);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    topicTable.clear();
+    painPoints.clear();
+    for (size_t t = 0; t < stats.size(); t++) {
+        sortProductCounts(stats[t].products);
+        if (!stats[t].entries.empty()) topicTable.push_back(stats[t]);
+        if (stats[t].detractorCount > 0) painPoints.push_back(stats[t]);
+    }
+    bubbleSortTopics(topicTable, false);
+    bubbleSortTopics(painPoints, true);
+}
 
 
 int main(int argc, char* argv[]) {

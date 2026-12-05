@@ -49,3 +49,17 @@ How it was checked: `findProduct` is not called from `main` yet, so the results 
 | T06-08 | doi lau xep hang qua (two keywords, one topic) | WAITING (once) | WAITING | Pass |
 | T06-09 | tinh tien roi doi lau (table order, not text order) | WAITING, CHECKOUT | WAITING, CHECKOUT | Pass |
 | T06-10 | (empty comment) | (none) | (none) | Pass |
+
+## T08 – rankTopics
+
+| ID | Input (feedback id: product, score, comment) | Expected | Actual | Pass? |
+|----|----------------------------------------------|----------|--------|-------|
+| T08-01 | `data/sample` (8 feedback, section 6 of the brief) | TOPIC BREAKDOWN: STOCKOUT 2 F003(-) F007(-); STAFF 2 F001(+) F005(-); CHECKOUT 2 F002(-) F008(+); WAITING 1 F002(-); PRICE 1 F004(+); STORE_ENV 1 F006(~) | same | Pass |
+| T08-02 | `data/sample` | TOP PAIN POINTS: 1. STOCKOUT 2 (P003 x2); 2. WAITING 1 (P001); 3. STAFF 1 (P008); 4. CHECKOUT 1 (P001) | same | Pass |
+| T08-03 | Empty feedback list (`data/edge/empty`) | both lists empty, no crash | same | Pass |
+| T08-04 | F010: P001, 10, "khuyen mai gia tot" (only praise, like TC06) | PRICE is in the topic table, pain points are empty | same | Pass |
+| T08-05 | 4 detractors "het hang" with products -, P010, P002, P010 | STOCKOUT 4, products: P002, P010 x2 (general feedback skipped, sorted by id) | same | Pass |
+| T08-06 | 3 detractors, one topic each: CHECKOUT, WAITING, STAFF (all 1) | tie keeps table order: WAITING, STAFF, CHECKOUT | same | Pass |
+| T08-07 | 2 promoters "het hang" + 1 detractor "doi lau" | topic table: STOCKOUT 2, WAITING 1; pain points: WAITING 1 only | same | Pass |
+
+How it was checked: `rankTopics` is not called from `main` yet (the report is T10). T08-01 and T08-02 were checked with a temporary debug print of the two lists on `data/sample` (removed before commit). T08-03 to T08-07 were checked by calling `rankTopics` on the given feedback in a small separate test.
