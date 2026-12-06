@@ -85,3 +85,4 @@ All cases run on a copy of the data: `cp -r data/sample /tmp/t09/sample`, then `
 | T09-04 | Score 11 | P003, 11, ok | Rejected, file unchanged | `Rejected: score must be a number from 0 to 10`; file still 11 lines | Pass |
 | T09-05 | Unknown product | P999, 5, ok | Rejected, file unchanged | `Rejected: unknown product P999`; file still 11 lines | Pass |
 | T09-06 | File without final newline | -, 7, ok | New entry on its own line | F009 on its own line after F008 | Pass |
+| T09-07 | Default store (no store_id) | `p8 /tmp/t09/sample --add`: P003, 9, rat tot | Added with store S001; report is for S001 and shows 9 feedback | Added F009 with S001; report shows 9 feedback | Pass |
