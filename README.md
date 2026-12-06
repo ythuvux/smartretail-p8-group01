@@ -67,7 +67,7 @@ P8 only listens to and classifies customer feedback. It does not compute orders,
 | T08 | Rank topics and pain points | `rankTopics()` | Sanh Thành | Bảo Nam | yes | #14 |
 | T09 | Validate and add feedback | `validFeedback()`, `addFeedback()` | Yến Thư | Sanh Thành | yes | #11 |
 | T10 | Print report | `printReport()` | Bảo Nam | Yến Thư | yes | |
-| T11 | Test cases TC01-TC07 | `tests/` | Sanh Thành | Yến Thư | not needed | |
+| T11 | Test cases TC01-TC07 | `tests/` | Sanh Thành | Yến Thư | not needed | #15 |
 | T12 | Architecture | `docs/architecture.md` | Bảo Nam | Sanh Thành | not needed | |
 | T13 | Slides | `docs/slides.pdf` | Yến Thư | Bảo Nam | not needed | |
 | T14 | Extension: stock cross-check (optional) | `inventory.csv` | Sanh Thành | Yến Thư | yes | |
