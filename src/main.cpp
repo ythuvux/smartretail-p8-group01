@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <iomanip>
+#include <ctime>
 using namespace std;
 
 
@@ -230,6 +231,98 @@ bool containsWord(const string& text, const string& keyword) {
     return false;
 }
 
+bool validFeedback(const vector<Product>& products, const string& productId,
+                   const string& scoreText, const string& comment,
+                   string& reason, int& score) {
+    if (productId != "-" && findProduct(products, productId) == -1) {
+        reason = "unknown product " + productId;
+        return false;
+    }
+    if (!parseScore(scoreText, score)) {
+        reason = "score must be a number from 0 to 10";
+        return false;
+    }
+    if (comment.find(',') != string::npos) {
+        reason = "comment must not contain a comma";
+        return false;
+    }
+    return true;
+}
+
+string nextFeedbackId(const string& path) {
+    int maxNumber = 0;
+    ifstream file(path);
+    string line;
+    getline(file, line);
+    while (getline(file, line)) {
+        size_t comma = line.find(',');
+        if (comma == string::npos) continue;
+        int number = 0;
+        for (size_t j = 1; j < comma; j++) {
+            if (line[j] >= '0' && line[j] <= '9') number = number * 10 + (line[j] - '0');
+        }
+        if (number > maxNumber) maxNumber = number;
+    }
+    file.close();
+    string digits = to_string(maxNumber + 1);
+    while (digits.size() < 3) digits = "0" + digits;
+    return "F" + digits;
+}
+
+string currentTimestamp() {
+    time_t now = time(0);
+    char buffer[20];
+    strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M", localtime(&now));
+    return string(buffer);
+}
+
+bool endsWithNewline(const string& path) {
+    ifstream file(path);
+    char last = '\n';
+    char c;
+    while (file.get(c)) last = c;
+    return last == '\n';
+}
+
+bool addFeedback(const string& path, const string& storeId, const string& productId,
+                 int score, const string& comment, vector<Feedback>& feedbacks) {
+    string id = nextFeedbackId(path);
+    string timestamp = currentTimestamp();
+    string text = toLower(comment);
+    bool needNewline = !endsWithNewline(path);
+    ofstream file(path, ios::app);
+    if (!file.is_open()) {
+        cerr << "Error: cannot open " << path << " for writing" << endl;
+        return false;
+    }
+    if (needNewline) file << "\n";
+    file << id << "," << timestamp << "," << storeId << "," << productId << ","
+         << score << "," << text << "\n";
+    file.close();
+    Feedback f = {id, timestamp, storeId, productId, score, text};
+    feedbacks.push_back(f);
+    return true;
+}
+
+void askAndAddFeedback(const string& path, const string& storeId,
+                       const vector<Product>& products, vector<Feedback>& feedbacks) {
+    string productId, scoreText, comment, reason;
+    int score = 0;
+    cout << "Product id (or - for general feedback): ";
+    getline(cin, productId);
+    cout << "Score (0-10): ";
+    getline(cin, scoreText);
+    cout << "Comment: ";
+    getline(cin, comment);
+    if (!validFeedback(products, productId, scoreText, comment, reason, score)) {
+        cerr << "Rejected: " << reason << endl;
+        return;
+    }
+    if (addFeedback(path, storeId, productId, score, comment, feedbacks)) {
+        cout << "Added feedback to " << path << endl;
+    }
+}
+
 struct Topic {
     string name;
     vector<string> keywords;
@@ -450,16 +543,24 @@ void printReport(const string& storeId, const vector<Feedback>& feedbacks) {
 }
 int main(int argc, char* argv[]) {
     string folder = (argc > 1) ? argv[1] : "data/sample";
+    string storeId = "S001";
+    bool addMode = false;
+    for (int i = 2; i < argc; i++) {
+        string arg = argv[i];
+        if (arg == "--add") addMode = true;
+        else storeId = arg;
+    }
     vector<Product> products;
     vector<Feedback> feedbacks;
     if (!loadProducts(folder + "/products.csv", products)) return 1;
     sortProductsById(products);
     if (!loadFeedback(folder + "/feedback.csv", products, feedbacks)) return 1;
+    if (addMode) {
+        askAndAddFeedback(folder + "/feedback.csv", storeId, products, feedbacks);
+    }
     cout << "Loaded " << products.size() << " products, "
          << feedbacks.size() << " feedback" << endl;
 
-    string storeId = "S001";
-    if (argc > 2 && string(argv[2]) != "--add") storeId = argv[2];
     printReport(storeId, feedbacks);
     return 0;
 }

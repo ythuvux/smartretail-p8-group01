@@ -72,3 +72,17 @@ How it was checked: `findProduct` is not called from `main` yet, so the results 
 | T08-07 | 2 promoters "het hang" + 1 detractor "doi lau" | topic table: STOCKOUT 2, WAITING 1; pain points: WAITING 1 only | same | Pass |
 
 How it was checked: `rankTopics` is not called from `main` yet (the report is T10). T08-01 and T08-02 were checked with a temporary debug print of the two lists on `data/sample` (removed before commit). T08-03 to T08-07 were checked by calling `rankTopics` on the given feedback in a small separate test.
+
+## T09 - validFeedback and addFeedback (TC07)
+
+All cases run on a copy of the data: `cp -r data/sample /tmp/t09/sample`, then `bin/p8 /tmp/t09/sample S001 --add`. "File unchanged" is checked with `wc -l`.
+
+| ID | Case | Input (product, score, comment) | Expected | Actual | Pass? |
+|----|------|---------------------------------|----------|--------|-------|
+| T09-01 | Valid entry (TC07) | P003, 9, rat tot | Added; new line `F009,<now>,S001,P003,9,rat tot`; report shows 9 feedback | Added F009; report shows 9 feedback, NPS 0.0 | Pass |
+| T09-02 | Uppercase comment | P003, 2, HET HANG SIZE 42 | Stored as `het hang size 42` | File line is `F010,2026-12-05 22:06,S001,P003,2,het hang size 42` | Pass |
+| T09-03 | Comma in comment | P003, 9, xin chao, ban | Rejected, file unchanged | `Rejected: comment must not contain a comma`; file still 11 lines | Pass |
+| T09-04 | Score 11 | P003, 11, ok | Rejected, file unchanged | `Rejected: score must be a number from 0 to 10`; file still 11 lines | Pass |
+| T09-05 | Unknown product | P999, 5, ok | Rejected, file unchanged | `Rejected: unknown product P999`; file still 11 lines | Pass |
+| T09-06 | File without final newline | -, 7, ok | New entry on its own line | F009 on its own line after F008 | Pass |
+| T09-07 | Default store (no store_id) | `p8 /tmp/t09/sample --add`: P003, 9, rat tot | Added with store S001; report is for S001 and shows 9 feedback | Added F009 with S001; report shows 9 feedback | Pass |
