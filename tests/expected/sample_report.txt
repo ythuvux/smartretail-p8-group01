@@ -1,0 +1,18 @@
+EXPERIENCE REPORT - S001 (8 feedback)
+--------------------------------
+Promoters (9-10): 3 37.50% F001 F004 F008
+Passives (7-8) : 1 12.50% F006
+Detractors (0-6) : 4 50.00% F002 F003 F005 F007
+NPS = 37.50% - 50.00% = -12.5
+TOPIC BREAKDOWN (+ promoter, ~ passive, - detractor)
+STOCKOUT 2 F003(-) F007(-)
+STAFF 2 F001(+) F005(-)
+CHECKOUT 2 F002(-) F008(+)
+WAITING 1 F002(-)
+PRICE 1 F004(+)
+STORE_ENV 1 F006(~)
+TOP PAIN POINTS (detractors only)
+1. STOCKOUT 2 products: P003 x2
+2. WAITING 1 products: P001
+3. STAFF 1 products: P008
+4. CHECKOUT 1 products: P001

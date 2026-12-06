@@ -86,3 +86,23 @@ All cases run on a copy of the data: `cp -r data/sample /tmp/t09/sample`, then `
 | T09-05 | Unknown product | P999, 5, ok | Rejected, file unchanged | `Rejected: unknown product P999`; file still 11 lines | Pass |
 | T09-06 | File without final newline | -, 7, ok | New entry on its own line | F009 on its own line after F008 | Pass |
 | T09-07 | Default store (no store_id) | `p8 /tmp/t09/sample --add`: P003, 9, rat tot | Added with store S001; report is for S001 and shows 9 feedback | Added F009 with S001; report shows 9 feedback | Pass |
+
+## T11 – Required tests TC01-TC07 of the brief
+
+How to run all of them: `bash tests/run_tests.sh` (from the repository root). The script builds `bin/p8`, runs each case and prints PASS or FAIL. `--add` is always run on a copy of the data, so the grading set is not changed. The expected report of TC01 is in `tests/expected/sample_report.txt` (section 6 of the brief; the first output line `Loaded ...` is skipped and spaces are ignored with `diff -w -B`).
+
+| ID | Case | Input / command | Expected | Actual | Pass? |
+|----|------|-----------------|----------|--------|-------|
+| TC01 | Runs correctly on sample | `bin/p8 data/sample` | Report of section 6: Promoters 3 (37.50%), Passives 1 (12.50%), Detractors 4 (50.00%), NPS = -12.5, 6 topics, 4 pain points | `diff -w -B` with `tests/expected/sample_report.txt` is empty | Pass |
+| TC02 | Word boundaries | Small folder made by the script with the comments `giay rat dep`, `chatbot rat hay`, `cho minh hoi them` | No topic for these three feedback, no PRICE and no STORE_ENV line | F003, F004 and F005 are in no topic line; no PRICE or STORE_ENV line | Pass |
+| TC03a | Comment in capitals | `HET HANG SIZE 43 THAT VONG` (like F047), run with the script and on `data/full S003` | Tagged STOCKOUT | STOCKOUT lists the feedback with its symbol (F047 in `data/full`) | Pass |
+| TC03b | Several topics | `phai doi lau o quay tinh tien` (like F002) | In WAITING and in CHECKOUT, counted once in each | F002(-) is in the WAITING line and in the CHECKOUT line | Pass |
+| TC04a | Bad lines in `data/full` | `bin/p8 data/full` | 4 warnings with line numbers (products line 43: column count; feedback lines 124, 125, 126: score 11, score abc, unknown product P999), the program goes on | 4 `Warning ... skipped` lines on cerr, report printed, exit code 0 | Pass |
+| TC04b | `data/edge/dirty` | `bin/p8 data/edge/dirty` | A warning for every bad line, no crash | Warnings on cerr, report printed, exit code 0 | Pass |
+| TC05 | Empty data | `bin/p8 data/edge/empty` | No crash, percentages 0.00%, NPS 0.0 (no division by 0) | `NPS = 0.00% - 0.00% = 0.0`, exit code 0 | Pass |
+| TC06 | Topic with only positive feedback | `bin/p8 data/sample` | PRICE (only F004, score 9) is in TOPIC BREAKDOWN and not in TOP PAIN POINTS | `PRICE 1 F004(+)` appears once; the 4 pain points are STOCKOUT, WAITING, STAFF, CHECKOUT | Pass |
+| TC07a | `--add` valid | Copy of `data/sample`, `bin/p8 <copy> S001 --add`, answers `P003`, `9`, `rat tot` | New last line `F009,<current time>,S001,P003,9,rat tot`; report shows 9 feedback | Same; `(9 feedback)` in the report | Pass |
+| TC07b | `--add` lowercase | Answers `P003`, `2`, `HET HANG SIZE 42` | Stored as `het hang size 42`, id F010 | Last line `F010,<time>,S001,P003,2,het hang size 42` | Pass |
+| TC07c | `--add` comma | Answers `P003`, `9`, `xin chao, ban` | Rejected, file unchanged | `Rejected: comment must not contain a comma`; same number of lines | Pass |
+| TC07d | `--add` score 11 | Answers `P003`, `11`, `ok` | Rejected, file unchanged | `Rejected: score must be a number from 0 to 10`; same number of lines | Pass |
+| TC07e | `--add` unknown product | Answers `P999`, `5`, `ok` | Rejected, file unchanged | `Rejected: unknown product P999`; same number of lines | Pass |
