@@ -78,7 +78,7 @@ P8 only listens to and classifies customer feedback. It does not compute orders,
 | T02 | README and task table | `README.md` | Yến Thư | Sanh Thành | not needed | #2 |
 | T03 | Structs, read CSV, skip bad lines | `loadFeedback()`, `loadProducts()` | Bảo Nam | Yến Thư | yes | #4 |
 | T04 | Recursive binary search | `findProduct()` | Sanh Thành | Bảo Nam | yes | #6 |
-| T05 | **Core function: whole-word match** | `toLower()`, `containsWord()` | Bảo Nam | Sanh Thành | yes | #20 |
+| T05 | **Core function: whole-word match** | `toLower()`, `containsWord()` | Bảo Nam | Sanh Thành | yes | #8, #20 |
 | T06 | Topic tagging | `tagTopics()` | Sanh Thành | Yến Thư | yes | #12 |
 | T07 | Grouping and NPS | `npsGroup()`, NPS calculation | Yến Thư | Bảo Nam | yes | #5 |
 | T08 | Rank topics and pain points | `rankTopics()` | Sanh Thành | Bảo Nam | yes | #14 |
