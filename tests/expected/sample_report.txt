@@ -16,3 +16,6 @@ TOP PAIN POINTS (detractors only)
 2. WAITING 1 products: P001
 3. STAFF 1 products: P008
 4. CHECKOUT 1 products: P001
+STOCK CROSS-CHECK (STOCKOUT, inventory.csv S001)
+P003 Nike Vomero 18 - stock = 0 -> MATCH
+=> 1/1 products reported out of stock have stock = 0; the top pain point matches the stock data.

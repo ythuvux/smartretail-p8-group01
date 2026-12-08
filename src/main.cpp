@@ -541,6 +541,133 @@ void printReport(const string& storeId, const vector<Feedback>& feedbacks) {
              << joinProducts(stat.products) << endl;
     }
 }
+struct InventoryItem {
+    string storeId;
+    string productId;
+    int stock;
+};
+
+struct StockCheck {
+    string productId;
+    string name;
+    bool found;
+    int stock;
+    bool match;
+};
+
+bool parseStock(const string& text, int& stock) {
+    if (text.empty() || text.size() > 6) return false;
+    int value = 0;
+    for (size_t i = 0; i < text.size(); i++) {
+        if (text[i] < '0' || text[i] > '9') return false;
+        value = value * 10 + (text[i] - '0');
+    }
+    stock = value;
+    return true;
+}
+
+bool loadInventory(const string& path, vector<InventoryItem>& items) {
+    ifstream file(path);
+    if (!file.is_open()) return false;
+    string line;
+    getline(file, line);
+    int lineNo = 1;
+    vector<string> cols;
+    while (getline(file, line)) {
+        lineNo++;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+        splitCsv(line, cols);
+        int stock = 0;
+        if (cols.size() != 3 || !parseStock(cols[2], stock)) {
+            cerr << "Warning " << path << " line " << lineNo
+                 << ": invalid inventory line -> skipped" << endl;
+            continue;
+        }
+        InventoryItem item = {cols[0], cols[1], stock};
+        items.push_back(item);
+    }
+    file.close();
+    return true;
+}
+
+bool findStock(const vector<InventoryItem>& items, const string& storeId,
+               const string& productId, int& stock) {
+    for (size_t i = 0; i < items.size(); i++) {
+        if (items[i].storeId == storeId && items[i].productId == productId) {
+            stock = items[i].stock;
+            return true;
+        }
+    }
+    return false;
+}
+
+vector<StockCheck> crossCheckStock(const vector<TopicStat>& painPoints,
+                                   const vector<InventoryItem>& inventory,
+                                   const vector<Product>& products,
+                                   const string& storeId, bool& stockoutIsTop) {
+    vector<StockCheck> checks;
+    stockoutIsTop = false;
+    for (size_t k = 0; k < painPoints.size(); k++) {
+        if (painPoints[k].name != "STOCKOUT") continue;
+        stockoutIsTop = (k == 0);
+        for (size_t j = 0; j < painPoints[k].products.size(); j++) {
+            StockCheck check;
+            check.productId = painPoints[k].products[j].productId;
+            int index = findProduct(products, check.productId);
+            if (index >= 0) check.name = products[index].name;
+            check.stock = 0;
+            check.found = findStock(inventory, storeId, check.productId, check.stock);
+            check.match = check.found && check.stock == 0;
+            checks.push_back(check);
+        }
+    }
+    return checks;
+}
+
+void printStockCrossCheck(const string& inventoryPath, const string& storeId,
+                          const vector<Product>& products,
+                          const vector<Feedback>& feedbacks) {
+    vector<InventoryItem> inventory;
+    if (!loadInventory(inventoryPath, inventory)) return;
+
+    vector<Feedback> list;
+    for (size_t i = 0; i < feedbacks.size(); i++) {
+        if (feedbacks[i].storeId == storeId) list.push_back(feedbacks[i]);
+    }
+    vector<Topic> topics = makeTopics();
+    vector<TopicStat> topicTable, painPoints;
+    rankTopics(list, topics, topicTable, painPoints);
+
+    bool stockoutIsTop = false;
+    vector<StockCheck> checks = crossCheckStock(painPoints, inventory, products,
+                                                storeId, stockoutIsTop);
+    if (checks.empty()) return;
+
+    cout << "STOCK CROSS-CHECK (STOCKOUT, inventory.csv " << storeId << ")" << endl;
+    int matches = 0;
+    for (size_t i = 0; i < checks.size(); i++) {
+        cout << checks[i].productId << " " << checks[i].name << " - ";
+        if (checks[i].found) cout << "stock = " << checks[i].stock;
+        else cout << "no inventory row";
+        if (checks[i].match) {
+            cout << " -> MATCH" << endl;
+            matches++;
+        } else {
+            cout << " -> NO MATCH" << endl;
+        }
+    }
+    cout << "=> " << matches << "/" << checks.size()
+         << " products reported out of stock have stock = 0";
+    if (stockoutIsTop && matches == static_cast<int>(checks.size())) {
+        cout << "; the top pain point matches the stock data.";
+    } else if (stockoutIsTop) {
+        cout << "; the top pain point is only partly confirmed by the stock data.";
+    } else {
+        cout << ".";
+    }
+    cout << endl;
+}
 int main(int argc, char* argv[]) {
     string folder = (argc > 1) ? argv[1] : "data/sample";
     string storeId = "S001";
@@ -562,5 +689,6 @@ int main(int argc, char* argv[]) {
          << feedbacks.size() << " feedback" << endl;
 
     printReport(storeId, feedbacks);
+       printStockCrossCheck(folder + "/inventory.csv", storeId, products, feedbacks);
     return 0;
 }
