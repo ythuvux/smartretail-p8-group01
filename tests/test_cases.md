@@ -15,21 +15,21 @@
 
 | ID | Text | Keyword | Expected | Actual | Pass? |
 |----|------|---------|----------|--------|-------|
-| T05-01 | giay tot | gia | false | false | Pass |
-| T05-02 | chatbot rat hay | chat | false | false | Pass |
-| T05-03 | chat qua | chat | true | true | Pass |
-| T05-04 | HET HANG SIZE 43 THAT VONG | het hang | true | true | Pass |
+| T05-01 | het hang | het hang | true | true | Pass |
+| T05-02 | HET HANG SIZE 43 THAT VONG | het hang | true | true | Pass |
+| T05-03 | giay | gia | false | false | Pass |
+| T05-04 | chatbot | chat | false | false | Pass |
 | T05-05 | het hang size 42 | het hang | true | true | Pass |
 | T05-06 | het hangg | het hang | false | false | Pass |
 | T05-07 | phai doi lau o quay tinh tien | doi lau | true | true | Pass |
 | T05-08 | phai doi lau o quay tinh tien | tinh tien | true | true | Pass |
 | T05-09 | (empty text) | chat | false | false | Pass |
-| T05-10 | giay gia tot | gia | true | — | Pending |
-| T05-11 | qua chat | chat | true | — | Pending |
-| T05-12 | het hang. | het hang | true | — | Pending |
-| T05-13 | chat qua | (empty keyword) | false | — | Pending |
-| T05-14 | ab | abc | false | — | Pending |
-| T05-15 | cho minh xin them tui | cho | true | — | Pending |
+| T05-10 | giay gia tot | gia | true | true | Pass |
+| T05-11 | qua chat | chat | true | true | Pass |
+| T05-12 | het hang. | het hang | true | true | Pass |
+| T05-13 | chat qua | (empty keyword) | false | false | Pass |
+| T05-14 | ab | abc | false | false | Pass |
+| T05-15 | cho minh xin them tui | cho | true | true | Pass |
 
 Extra check on data/full: first id → `0`, last id → `42`.
 
