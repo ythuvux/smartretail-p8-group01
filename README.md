@@ -41,6 +41,21 @@ bin/p8 data/sample S001 --add
 
 Usage: `p8 <data_folder> [store_id] [--add]` (default store_id = S001).
 
+### Tests
+
+```bash
+bash tests/run_tests.sh        # TC01-TC07: 17 checks
+bash tests/run_tests_t14.sh    # extension: build + 8 tests, 9 checks
+```
+Test cases are described in `tests/test_cases.md`; the expected report for
+`data/sample` is `tests/expected/sample_report.txt`.
+
+### Documentation
+
+- `docs/architecture.md`: modules, structs, call order, error handling
+- `docs/flowcharts/`: flowcharts of the main functions
+- `docs/slides.pdf`: final presentation (10 pages)
+
 ## 4. Assumptions and limitations
 
 - CSV fields contain no commas and no Vietnamese diacritics.
@@ -59,25 +74,25 @@ P8 only listens to and classifies customer feedback. It does not compute orders,
 
 | ID | Task | Function / file | Assignee | Reviewer | Flowchart | PR |
 |---|---|---|---|---|---|---|
-| T01 | Repo skeleton | `.gitignore`, PR template | Yến Thư | Bảo Nam | not needed | #1 |
+| T01 | Repo skeleton | `.gitignore`, PR template | Yến Thư | Bảo Nam | not needed | #1, #3 |
 | T02 | README and task table | `README.md` | Yến Thư | Sanh Thành | not needed | #2 |
 | T03 | Structs, read CSV, skip bad lines | `loadFeedback()`, `loadProducts()` | Bảo Nam | Yến Thư | yes | #4 |
 | T04 | Recursive binary search | `findProduct()` | Sanh Thành | Bảo Nam | yes | #6 |
-| T05 | **Core function: whole-word match** | `toLower()`, `containsWord()` | Bảo Nam | Sanh Thành | yes | |
+| T05 | **Core function: whole-word match** | `toLower()`, `containsWord()` | Bảo Nam | Sanh Thành | yes | #8 |
 | T06 | Topic tagging | `tagTopics()` | Sanh Thành | Yến Thư | yes | #12 |
 | T07 | Grouping and NPS | `npsGroup()`, NPS calculation | Yến Thư | Bảo Nam | yes | #5 |
 | T08 | Rank topics and pain points | `rankTopics()` | Sanh Thành | Bảo Nam | yes | #14 |
 | T09 | Validate and add feedback | `validFeedback()`, `addFeedback()` | Yến Thư | Sanh Thành | yes | #11 |
-| T10 | Print report | `printReport()` | Bảo Nam | Yến Thư | yes | |
+| T10 | Print report | `printReport()` | Bảo Nam | Yến Thư | yes | #10 |
 | T11 | Test cases TC01-TC07 | `tests/` | Sanh Thành | Yến Thư | not needed | #15 |
-| T12 | Architecture | `docs/architecture.md` | Bảo Nam | Sanh Thành | not needed | |
-| T13 | Slides | `docs/slides.pdf` | Yến Thư | Bảo Nam | not needed | |
-| T14 | Extension: stock cross-check (optional) | `inventory.csv` | Sanh Thành | Yến Thư | yes | |
-| T15 | Tag `final` | `git tag final` | Yến Thư | none | not needed | |
+| T12 | Architecture | `docs/architecture.md` | Bảo Nam | Sanh Thành | not needed | #9, #17 |
+| T13 | Slides | `docs/slides.pdf` | Yến Thư | Bảo Nam | not needed | #18 |
+| T14 | Extension: stock cross-check (optional) | `inventory.csv` | Sanh Thành | Yến Thư | yes | #16 |
+| T15 | Tag `final` | `git tag final` | Yến Thư | none | not needed | none |
 
 The core function (`containsWord`) is done by **Bảo Nam** (T05).
 
 ## 7. AI use and references
 
-- Claude (Anthropic): used to explain the Git/GitHub workflow and to draft the repo skeleton, PR template and this README. Every team member reviewed and understands the content.
+- Claude (Anthropic): used to explain the Git/GitHub workflow and to draft the repo skeleton, PR template, this README, and give suggestions when reviewing pull requests and checking test numbers. Every team member reviewed and understands the content.
 - References: course briefs (P8 project brief, GitHub guide, submission guide).
