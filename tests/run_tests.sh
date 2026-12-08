@@ -87,7 +87,7 @@ fi
 
 echo "== TC04: bad lines are skipped with a warning =="
 if [ -d data/full ]; then
-    n=$(bin/p8 data/full 2>&1 >/dev/null | grep -c 'Warning')
+    n=$(bin/p8 data/full 2>&1 >/dev/null | grep 'Warning' | grep -c -E '(products|feedback)\.csv')
     if [ "$n" -eq 4 ]; then
         result ok "TC04 data/full: 4 warnings (column count, score 11, score abc, P999)"
     else

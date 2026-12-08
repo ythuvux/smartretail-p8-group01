@@ -1,0 +1,39 @@
+// Source of T14-stockCrossCheck.png
+// Regenerate: dot -Tpng -Gdpi=150 docs/flowcharts/T14-stockCrossCheck.dot -o docs/flowcharts/T14-stockCrossCheck.png
+// Tool: Graphviz (https://graphviz.org)
+digraph G {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.4, pad=0.3];
+  node  [fontname="Helvetica", fontsize=12, style=filled, fillcolor="#ffffff", color="#444444"];
+  edge  [fontname="Helvetica", fontsize=11, color="#444444"];
+
+  start [label="printStockCrossCheck(inventoryPath, storeId,\nproducts, feedbacks)", shape=oval, fillcolor="#dbeafe"];
+  load  [label="loadInventory(inventoryPath)\n(bad lines: warning, skipped)", shape=box];
+  opened [label="file opened?", shape=diamond, fillcolor="#fef9c3"];
+  rank  [label="keep only the feedback of storeId\nrankTopics -> painPoints (T08)", shape=box];
+  cross [label="crossCheckStock:\nfor each product of the STOCKOUT pain point", shape=box];
+  empty [label="any product?", shape=diamond, fillcolor="#fef9c3"];
+  find  [label="name <- findProduct (T04)\nstock <- row of (storeId, productId)\nmatch <- row found AND stock = 0", shape=box, fillcolor="#dcfce7"];
+  print [label="print the header, then one line per product:\nMATCH (stock = 0) or NO MATCH", shape=box];
+  top   [label="STOCKOUT is the first pain point?", shape=diamond, fillcolor="#fef9c3"];
+  all   [label="all products match?", shape=diamond, fillcolor="#fef9c3"];
+  s1    [label="summary: M/N ...; the top pain point\nmatches the stock data.", shape=box];
+  s2    [label="summary: M/N ...; the top pain point\nis only partly confirmed.", shape=box];
+  s3    [label="summary: M/N ... have stock = 0.", shape=box];
+  end   [label="return", shape=oval, fillcolor="#dbeafe"];
+
+  start -> load -> opened;
+  opened -> end   [label="no\n(extension is optional)"];
+  opened -> rank  [label="yes"];
+  rank -> cross -> empty;
+  empty -> end   [label="no"];
+  empty -> find  [label="yes"];
+  find -> print -> top;
+  top -> all  [label="yes"];
+  top -> s3   [label="no"];
+  all -> s1   [label="yes"];
+  all -> s2   [label="no"];
+  s1 -> end;
+  s2 -> end;
+  s3 -> end;
+}

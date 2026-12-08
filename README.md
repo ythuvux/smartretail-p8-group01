@@ -48,6 +48,8 @@ Usage: `p8 <data_folder> [store_id] [--add]` (default store_id = S001).
 - Only C++ topics from sessions 1-7 are used (no classes, pointers, `std::sort`, map/set, lambdas).
 - `feedback.csv` may or may not end with a newline; `addFeedback` writes one first if it is missing.
 - With `--add` the timestamp is the machine's current local time (`YYYY-MM-DD HH:MM`) and the comment is stored in lowercase.
+- `inventory.csv` is optional (Extension). Without it, or without an out-of-stock complaint from a detractor, no STOCK CROSS-CHECK is printed.
+- A product is MATCH only when the inventory row of the chosen store has stock = 0; a row with more stock, or no row, is NO MATCH. An invalid inventory line (for example a negative stock) is skipped with a warning.
 
 ## 5. What this project does NOT do
 

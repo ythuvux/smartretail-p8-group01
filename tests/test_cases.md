@@ -97,7 +97,7 @@ How to run all of them: `bash tests/run_tests.sh` (from the repository root). Th
 | TC02 | Word boundaries | Small folder made by the script with the comments `giay rat dep`, `chatbot rat hay`, `cho minh hoi them` | No topic for these three feedback, no PRICE and no STORE_ENV line | F003, F004 and F005 are in no topic line; no PRICE or STORE_ENV line | Pass |
 | TC03a | Comment in capitals | `HET HANG SIZE 43 THAT VONG` (like F047), run with the script and on `data/full S003` | Tagged STOCKOUT | STOCKOUT lists the feedback with its symbol (F047 in `data/full`) | Pass |
 | TC03b | Several topics | `phai doi lau o quay tinh tien` (like F002) | In WAITING and in CHECKOUT, counted once in each | F002(-) is in the WAITING line and in the CHECKOUT line | Pass |
-| TC04a | Bad lines in `data/full` | `bin/p8 data/full` | 4 warnings with line numbers (products line 43: column count; feedback lines 124, 125, 126: score 11, score abc, unknown product P999), the program goes on | 4 `Warning ... skipped` lines on cerr, report printed, exit code 0 | Pass |
+| TC04a | Bad lines in `data/full` | `bin/p8 data/full` | 4 warnings with line numbers (products line 43: column count; feedback lines 124, 125, 126: score 11, score abc, unknown product P999), the program goes on | 4 Warning lines for products.csv and feedback.csv (T14 adds a 5th one for inventory.csv) | Pass |
 | TC04b | `data/edge/dirty` | `bin/p8 data/edge/dirty` | A warning for every bad line, no crash | Warnings on cerr, report printed, exit code 0 | Pass |
 | TC05 | Empty data | `bin/p8 data/edge/empty` | No crash, percentages 0.00%, NPS 0.0 (no division by 0) | `NPS = 0.00% - 0.00% = 0.0`, exit code 0 | Pass |
 | TC06 | Topic with only positive feedback | `bin/p8 data/sample` | PRICE (only F004, score 9) is in TOPIC BREAKDOWN and not in TOP PAIN POINTS | `PRICE 1 F004(+)` appears once; the 4 pain points are STOCKOUT, WAITING, STAFF, CHECKOUT | Pass |
@@ -106,3 +106,19 @@ How to run all of them: `bash tests/run_tests.sh` (from the repository root). Th
 | TC07c | `--add` comma | Answers `P003`, `9`, `xin chao, ban` | Rejected, file unchanged | `Rejected: comment must not contain a comma`; same number of lines | Pass |
 | TC07d | `--add` score 11 | Answers `P003`, `11`, `ok` | Rejected, file unchanged | `Rejected: score must be a number from 0 to 10`; same number of lines | Pass |
 | TC07e | `--add` unknown product | Answers `P999`, `5`, `ok` | Rejected, file unchanged | `Rejected: unknown product P999`; same number of lines | Pass |
+
+## T14 – Stock cross-check (Extension)
+
+How to run: `bash tests/run_tests_t14.sh` (small folders made in a temporary directory, no data folder is changed). The sample case (T14-09) is checked by TC01 of `bash tests/run_tests.sh`, whose expected file `tests/expected/sample_report.txt` now ends with the three STOCK CROSS-CHECK lines of section 6 of the brief.
+
+| ID | Case | Input | Expected | Actual | Pass? |
+|----|------|-------|----------|--------|-------|
+| T14-01 | MATCH and NO MATCH | Two products with a STOCKOUT detractor; inventory: P001 stock 0, P002 stock 7 | `P001 Shoe A - stock = 0 -> MATCH`, `P002 Shoe B - stock = 7 -> NO MATCH`, `=> 1/2 products ...`, STOCKOUT is first so the sentence says the top pain point is only partly confirmed | Same | Pass |
+| T14-02 | Rows of another store | Inventory has rows for S002 only, report of S001 | `no inventory row -> NO MATCH` for both products, `=> 0/2 ...` | Same | Pass |
+| T14-03 | No `inventory.csv` | Same data without the file | Cross-check skipped, report printed, exit code 0 | Same | Pass |
+| T14-04 | Bad lines in `inventory.csv` | Lines `S001,P002` (2 columns) and `S001,P002,abc` (stock not a number) | 2 warnings (lines 3 and 4), valid lines kept | Same | Pass |
+| T14-05 | STOCKOUT is not the top pain point | WAITING has 2 detractors, STOCKOUT has 1 | `=> 1/1 products reported out of stock have stock = 0.` (no top pain point sentence) | Same | Pass |
+| T14-06 | No detractor complaint about stock | A promoter says `het hang`; a detractor on general feedback (`-`) says `het hang` | No STOCK CROSS-CHECK section, exit code 0 | Same | Pass |
+| T14-07 | Empty data with an inventory file | Header-only files | No crash, no section | Same | Pass |
+| T14-08 | Invalid line in `data/full/inventory.csv` | `bin/p8 data/full` (the file has the line `S003,P010,-2`, a negative stock) | The line is skipped with one `Warning ... inventory.csv line N: invalid inventory line -> skipped` per invalid line, the program goes on | One warning for the one invalid line; the 4 warnings of `products.csv` and `feedback.csv` (TC04) are unchanged | Pass |
+| T14-09 | `data/sample` (section 6 of the brief) | `bin/p8 data/sample` | Ends with `STOCK CROSS-CHECK (STOCKOUT, inventory.csv S001)`, `P003 Nike Vomero 18 - stock = 0 -> MATCH`, `=> 1/1 products reported out of stock have stock = 0; the top pain point matches the stock data.` | TC01 of `tests/run_tests.sh` is PASS with the extended expected file | Pass |
