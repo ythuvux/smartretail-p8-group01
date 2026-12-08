@@ -14,13 +14,15 @@ Examples: `p8 data/sample`, `p8 data/sample S001 --add`.
 
 1. Read `products.csv` and `feedback.csv` (`loadProducts`, `loadFeedback`).
 2. Sort products by id (`sortProductsById`) so that binary search (`findProduct`) works.
-3. Keep only the feedback of the chosen store.
-4. Put each score into a group and compute NPS (`npsGroup`).
-5. Tag each comment with topics (`tagTopics`, which uses `containsWord`).
-6. Rank topics and pain points (`rankTopics`).
-7. Print the report (`printReport`).
-8. With `--add`: ask for the new entry, validate it and append it (`askAndAddFeedback`). This happens before step 7.
-9. Extension: `printStockCrossCheck` reads `inventory.csv` (`loadInventory`) and checks each product of the STOCKOUT pain point (`crossCheckStock`, `findStock`). It runs after step 7.
+3. With `--add`: ask for the new entry, validate it and append it to `feedback.csv` (`askAndAddFeedback`, which uses `validFeedback`, `nextFeedbackId`, `currentTimestamp` and `addFeedback`). This happens before the report, so the new entry is part of it.
+4. Keep only the feedback of the chosen store.
+5. Put each score into a group and compute NPS (`npsGroup`).
+6. Tag each comment with topics (`tagTopics`, which uses `containsWord`).
+7. Rank topics and pain points (`rankTopics`).
+8. Print the report (`printReport`).
+9. Extension: `printStockCrossCheck` reads `inventory.csv` (`loadInventory`) and checks each product of the STOCKOUT pain point (`crossCheckStock`, `findStock`). It runs after the report is printed.
+
+The new entry of `--add` gets the next feedback id and the current time of the computer (`currentTimestamp`, standard time library).
 
 ## 3. Data structures
 
@@ -82,15 +84,15 @@ Stock cross-check (extension):
 | T06 | `tagTopics` | Sanh Thành | Tag each comment with topics |
 | T07 | `npsGroup`, percentages, NPS | Yến Thư | Grouping and NPS calculation |
 | T08 | `rankTopics` | Sanh Thành | Bubble sort of topics and pain points |
-| T09 | `askAndAddFeedback` | Yến Thư | Ask for, validate and append a new entry |
+| T09 | `validFeedback`, `nextFeedbackId`, `addFeedback`, `askAndAddFeedback`, `currentTimestamp`, `endsWithNewline` | Yến Thư | Ask for, validate and append a new entry (next id, current time, newline check) |
 | T10 | `printReport` | Bảo Nam | Print the full report |
 | T14 | `InventoryItem`, `StockCheck`, `parseStock`, `loadInventory`, `findStock`, `crossCheckStock`, `printStockCrossCheck` | Sanh Thành | Extension: compare STOCKOUT complaints with `inventory.csv` |
 
 ## 6. Call order in main
 
 1. `loadProducts`, then `sortProductsById`.
-2. `loadFeedback` (uses `findProduct` to check product codes).
-3. If `--add`: `askAndAddFeedback`.
+2. `loadFeedback` (uses `productExists` to check product codes).
+3. If `--add`: `askAndAddFeedback` (uses `validFeedback`, which calls `findProduct`, then `nextFeedbackId`, `currentTimestamp` and `addFeedback`).
 4. `printReport` (uses `npsGroup`, `tagTopics`, `rankTopics`).
 5. `printStockCrossCheck` (uses `loadInventory`, `rankTopics`, `crossCheckStock`, `findStock`, `findProduct`).
 
@@ -111,7 +113,7 @@ Stock cross-check (extension):
 | 1 | Pseudocode and flowcharts in `docs/flowcharts/` |
 | 2 | `fixed` + `setprecision` for percentages and NPS |
 | 3 | `if / else if` in `npsGroup`, boundaries 6/7 and 8/9 |
-| 4 | `ifstream` + `getline` in the loaders (`loadInventory` also uses `ifstream` and `getline`); `ofstream` with `ios::app` when a new entry is added |
+| 4 | `ifstream` + `getline` in the loaders (`loadInventory` also uses `ifstream` and `getline`); `ofstream` with `ios::app` in `addFeedback` |
 | 5 | Functions with `&` references; recursive `binarySearchById` |
 | 6 | `vector<struct>`; own selection sort and bubble sort (no `std::sort`) |
 | 7 | `struct` for every record; string processing (`find`, `tolower`, checking both sides) in `containsWord` |
